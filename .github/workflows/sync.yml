@@ -9,16 +9,47 @@ jobs:
       contents: write
 
     steps:
-      - name: Clone fixed version from GitLab
+      - name: ==============================================
+      - name: 1. 开始克隆 GitLab 代码（日志输出）
         run: |
+          echo "===== 开始克隆主仓库 ====="
           git clone https://gitlab.linphone.org/BC/public/linphone-desktop.git
-          cd linphone-desktop
-          git checkout 5.0.8
-          git submodule update --init --recursive
+          echo "===== 克隆完成 ====="
 
-      - name: Push to this GitHub repo
+      - name: ==============================================
+      - name: 2. 切换到固定版本 5.0.8（日志输出）
         run: |
           cd linphone-desktop
+          echo "===== 当前目录：$(pwd) ====="
+          echo "===== 切换到版本 5.0.8 ====="
+          git checkout 5.0.8
+          echo "===== 切换成功 ====="
+
+      - name: ==============================================
+      - name: 3. 初始化所有子模块（日志输出）
+        run: |
+          cd linphone-desktop
+          echo "===== 开始拉取所有子模块 ====="
+          git submodule update --init --recursive
+          echo "===== 所有子模块拉取完成 ====="
+
+      - name: ==============================================
+      - name: 4. 准备推送到 GitHub（日志输出）
+        run: |
+          cd linphone-desktop
+          echo "===== 配置远程仓库 ====="
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          echo "===== 开始推送所有分支 ====="
           git push --force --all
+          echo "===== 开始推送所有标签 ====="
           git push --force --tags
+          echo "===== ✅ 全部同步成功！====="
+
+      - name: ==============================================
+      - name: 5. 最终完成提示
+        run: |
+          echo "====================================="
+          echo "✅ 同步完成！"
+          echo "仓库：https://github.com/${{ github.repository }}"
+          echo "版本：Linphone 5.0.8"
+          echo "====================================="
