@@ -1,0 +1,24 @@
+name: Sync Linphone 5.0.8 from GitLab to GitHub
+on:
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Clone fixed version from GitLab
+        run: |
+          git clone https://gitlab.linphone.org/BC/public/linphone-desktop.git
+          cd linphone-desktop
+          git checkout 5.0.8
+          git submodule update --init --recursive
+
+      - name: Push to this GitHub repo
+        run: |
+          cd linphone-desktop
+          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git push --force --all
+          git push --force --tags
